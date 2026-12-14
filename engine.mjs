@@ -5,7 +5,7 @@ import {planetGravityAt,gravitySpeedFactor,GRAVITY_STOP_SPEED} from './gravity.m
 import {WORLD,wrap,shortest,spaceDistance,spaceSegmentDistance,segmentDistance} from './space.mjs';
 export {WORLD,segmentDistance};
 export const SUN={x:700,y:390,r:53};
-export const MAX_BONUS=6000, BONUS_DECAY=20, END_DURATION=6.4, STARTING_LIVES=3, FINAL_PLUNGE_POINTS=1000, MAX_ROUNDS=3, ROUNDS_TO_WIN=2;
+export const MAX_BONUS=6000, BONUS_DECAY=20, END_DURATION=6.4, STARTING_LIVES=3, FINAL_PLUNGE_POINTS=1000, MAX_ROUNDS=5, ROUNDS_TO_WIN=3;
 const movingSourceStrength=b=>gravitySpeedFactor(Math.hypot(b.vx,b.vy));
 export const SPECS=[
  {id:'pluto',name:'Pluto',color:'#d2a77e',r:planetRadius('pluto'),mass:1,points:250},
@@ -27,6 +27,7 @@ export class PoolGame{
  constructor(onEvent=()=>{},playerId='pluto',options={}){
   if(!SPECS.some(b=>b.id===playerId))throw new RangeError('Unknown planet');
   this.bounds={...WORLD};this.sun={...SUN};this.onEvent=onEvent;this.playerId=playerId;
+  this.starterRandom=options.starterRandom??Math.random;
   this.mode=options.mode==='vs'?'vs':'solo';
   this.difficulty=['easy','normal','hard'].includes(options.difficulty)?options.difficulty:'normal';
   if(options.aiId!==undefined){
@@ -66,15 +67,13 @@ export class PoolGame{
   this.round=1;this.maxRounds=MAX_ROUNDS;this.roundsToWin=ROUNDS_TO_WIN;
   this.roundWins={human:0,ai:0};this.totalScores={human:0,ai:0};this.solarKnockouts={human:0,ai:0};
   this.roundHistory=[];this.matchOver=false;this.matchWinner=null;
+  this.firstStarter=this.isVS&&this.starterRandom()>=.5?'ai':'human';
   this.setupRound(1,announce);
  }
  determineRoundStarter(round=this.round){
-  if(!this.isVS||round<=1)return 'human';
-  if(round===2)return 'ai';
-  if(this.totalScores.human<this.totalScores.ai)return 'human';
-  if(this.totalScores.ai<this.totalScores.human)return 'ai';
-  const prevWinner=this.roundHistory.at(-1)?.winner;
-  return prevWinner==='human'?'ai':'human';
+  if(!this.isVS)return 'human';
+  if(round===1)return this.firstStarter;
+  return this.roundHistory[round-2].winner==='human'?'ai':'human';
  }
  setupRound(round=1,announce=true){
   if(this.aiId===this.playerId)this.aiId=defaultAIPlanet(this.playerId);
@@ -92,14 +91,14 @@ export class PoolGame{
   }
  }
  nextRound({randomize=false,random=Math.random,announce=true}={}){
-  if(!this.isVS||!['lost','won'].includes(this.state)||this.matchOver||this.round>=this.maxRounds)return false;
+  if(!this.isVS||!this._roundRecorded||!['lost','won'].includes(this.state)||this.matchOver||this.round>=this.maxRounds)return false;
   this.setupRound(this.round+1,false);
   if(randomize)this.randomizeStart(random);
   if(announce)this.emit('round-start',{round:this.round,finalRound:this.round===this.maxRounds,starter:this.turn,roundWins:{...this.roundWins}});
   return true;
  }
  completeVSRound(winnerSide,reason=this.reason){
-  if(!this.isVS||this._roundRecorded||!winnerSide)return;
+  if(!this.isVS||this._roundRecorded||!['human','ai'].includes(winnerSide))return;
   this._roundRecorded=true;
   this.roundWinner=winnerSide;this.winner=winnerSide;
   this.roundWins[winnerSide]++;

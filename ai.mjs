@@ -338,7 +338,11 @@ export function chooseAIShot(game,difficulty=game.difficulty||'normal',{random=M
 
   if(!evaluated.length)return {angle:0,power:0.45,utility:0,difficulty:level,sunkCount:0,sunkPoints:0,sunkIds:[],selfSunkEarly:false,opponentEliminated:false,wonFinale:false};
   evaluated.sort((a,b)=>b.utility-a.utility);
-  const best={...evaluated[0],difficulty:level};
+  // Before the opponent's first visit, play the best safe positional or
+  // scoring shot instead of deliberately ending the round on the break.
+  const opening=game.isAITurn&&!game.finalReady&&game.contenders.human.shots===0;
+  const choice=opening?evaluated.find(e=>!e.selfSunkEarly&&!e.lostByMisses&&!e.opponentEliminated):null;
+  const best={...(choice??evaluated[0]),difficulty:level};
   delete best._plan;
   return best;
  }

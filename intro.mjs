@@ -670,7 +670,7 @@ function drawIntroCanvas(ctx,w,h,state,particles,reduced){
  }
 }
 
-export function createIntroPlayer({overlay,canvas,kickerEl,captionEl,logoEl,skipBtn,promptEl=null,audio,storage=()=>globalThis.localStorage,allowShort=INTRO_ALLOW_SHORT_MODE,reducedMotion=false,doc=globalThis.document}={}){
+export function createIntroPlayer({overlay,canvas,kickerEl,captionEl,logoEl,skipBtn,promptEl=null,audio,storage=()=>globalThis.localStorage,allowShort=INTRO_ALLOW_SHORT_MODE,reducedMotion=false,doc=globalThis.document,translateState=null}={}){
  let active=false,finished=false,condensed=false,waitingForAudio=false,elapsed=0,lastPhase=null,onFinishCb=null;
  let soundtrack=null,runToken=0;
  const ctx=canvas?.getContext?.('2d')||null;
@@ -679,15 +679,18 @@ export function createIntroPlayer({overlay,canvas,kickerEl,captionEl,logoEl,skip
  const particles=makeParticlePool(particleCount);
 
  const renderDOM=state=>{
+  const localized=translateState?translateState(state):state;
+  const kicker=localized?.kicker??state.kicker;
+  const caption=localized?.caption??state.caption;
   if(overlay?.dataset){
    overlay.dataset.phase=state.phase;
    overlay.dataset.mode=state.condensed?'short':'full';
    overlay.dataset.waiting=waitingForAudio?'true':'false';
   }
-  if(kickerEl)kickerEl.textContent=state.kicker;
+  if(kickerEl)kickerEl.textContent=kicker;
   if(captionEl){
-   captionEl.textContent=state.caption;
-   captionEl.hidden=!state.caption;
+   captionEl.textContent=caption;
+   captionEl.hidden=!caption;
   }
   if(logoEl)logoEl.hidden=!state.showLogo;
   if(promptEl)promptEl.hidden=!waitingForAudio;
@@ -741,7 +744,7 @@ export function createIntroPlayer({overlay,canvas,kickerEl,captionEl,logoEl,skip
  };
 
  const onOverlayPointer=e=>{
-  if(skipBtn&&e?.target&&e.target===skipBtn)return;
+  if(skipBtn&&e?.target&&(e.target===skipBtn||skipBtn.contains?.(e.target)))return;
   unlockAndStart();
  };
  const onPromptClick=e=>{

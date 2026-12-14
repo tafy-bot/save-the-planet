@@ -69,12 +69,12 @@ export class PoolRenderer{
    const fade=Math.min(1,(clock-1.8)/1.1);c.save();c.translate(this.star.x,this.star.y);const aura=c.createRadialGradient(0,0,30,0,0,140);aura.addColorStop(0,'#f6d9ac11');aura.addColorStop(.5,'#b377be10');aura.addColorStop(.7,'#d7ac7920');aura.addColorStop(1,'#0000');disk(c,0,0,140,aura);c.rotate(clockwiseAngle(motion,.08,-.22));
    for(let i=0;i<16;i++){c.beginPath();c.ellipse(0,0,70+i*2.6,18+i*1.1,0,0,TAU);c.strokeStyle=`rgba(241,${170+i*3},${92+i*5},${(.45-i*.02)*fade})`;c.lineWidth=1.6;c.stroke();}
    disk(c,0,0,47*fade+4,'#020607');c.beginPath();c.arc(0,0,49,0,TAU);c.strokeStyle='#ffe1ad';c.lineWidth=1.4;c.shadowColor='#ffc78d';c.shadowBlur=12;c.stroke();c.shadowBlur=0;c.beginPath();c.ellipse(0,-2,67,15,0,0,Math.PI);c.strokeStyle='#fff0cc';c.lineWidth=2.3;c.stroke();c.restore();
-   if(clock>3.1){c.save();c.globalAlpha=Math.min(1,(clock-3.1)/1.2);c.fillStyle='#dfdfc9';c.textAlign='center';c.font=`italic ${this.portrait?30:22}px Georgia,serif`;let p=this.screenOffset(this.star.x,this.star.y,0,-155);this.uprightText(c,'One world. Last word.',p.x,p.y);c.font=`${this.portrait?17:9}px monospace`;c.fillStyle='#aebca6';p=this.screenOffset(this.star.x,this.star.y,0,-122);const winnerBall=game.isVS?(game.winner==='ai'?game.aiPlayer:game.humanPlayer):game.player;this.uprightText(c,winnerBall.name.toUpperCase()+(game.isVS?(game.winner==='human'?' · 1P VICTORY.':' · CPU VICTORY.'):' · MISSION COMPLETE.'),p.x,p.y);c.restore();}return;
+   if(clock>3.1){c.save();c.globalAlpha=Math.min(1,(clock-3.1)/1.2);c.fillStyle='#dfdfc9';c.textAlign='center';c.font=`italic ${this.portrait?30:22}px Georgia,serif`;let p=this.screenOffset(this.star.x,this.star.y,0,-155);this.uprightText(c,this.labels?.finaleQuote||'One world. Last word.',p.x,p.y);c.font=`${this.portrait?17:9}px monospace`;c.fillStyle='#aebca6';p=this.screenOffset(this.star.x,this.star.y,0,-122);const winnerBall=game.isVS?(game.winner==='ai'?game.aiPlayer:game.humanPlayer):game.player;const winnerName=(this.labels?.planetName?this.labels.planetName(winnerBall.id):winnerBall.name).toUpperCase();this.uprightText(c,winnerName+(game.isVS?(game.winner==='human'?(this.labels?.victory1P||' · 1P VICTORY.'):(this.labels?.victoryCPU||' · CPU VICTORY.')):(this.labels?.missionComplete||' · MISSION COMPLETE.')),p.x,p.y);c.restore();}return;
   }
   const stageIndex=game.finalReady?8:Math.round((game.solarCharge||0)*8);
   let radius=this.star.r;if(ending)radius*=clock<.65?1+clock*.4:Math.max(.05,1-(clock-.65)/1.15);
   paintStar(c,{...this.star,r:radius},ending?(clock<.65?7:6):stageIndex,motion,{reduced:this.reduced,pulse,label:false});
-  if(!ending){c.save();c.textAlign='center';c.font=`${this.portrait?17:8}px monospace`;c.fillStyle=stellarStage(stageIndex).colors[0];const p=this.screenOffset(this.star.x,this.star.y,0,radius+(this.portrait?37:29));this.uprightText(c,stellarStage(stageIndex).name,p.x,p.y);c.restore();}
+  if(!ending){c.save();c.textAlign='center';c.font=`${this.portrait?17:8}px monospace`;c.fillStyle=stellarStage(stageIndex).colors[0];const p=this.screenOffset(this.star.x,this.star.y,0,radius+(this.portrait?37:29));const stageTitle=this.labels?.stellarStageName?this.labels.stellarStageName(stellarStage(stageIndex).name):stellarStage(stageIndex).name;this.uprightText(c,stageTitle,p.x,p.y);c.restore();}
  }
 
  rings(c,b,front=false){if(!['saturn','uranus'].includes(b.id))return;c.save();c.translate(b.x,b.y);c.rotate(clockwiseAngle(b.spin||0,1,b.id==='saturn'?-.39:-1.15));for(let i=0;i<(b.id==='saturn'?10:3);i++){c.beginPath();c.ellipse(0,0,b.r*(1.38+i*.042),b.r*(.45+i*.014),0,front?0:Math.PI,front?Math.PI:TAU);c.strokeStyle=b.id==='saturn'?`rgba(212,186,137,${.45+i*.025})`:'#b7d9d06b';c.lineWidth=b.id==='saturn'?1.5:.8;c.stroke();}c.restore();}
@@ -95,7 +95,9 @@ export class PoolRenderer{
    c.textAlign='center';c.font=(is1P||isCPU)?`bold ${this.portrait?22:11}px monospace`:`${this.portrait?22:12}px Arial,sans-serif`;
    c.fillStyle=isCPU?'#ffe2b5':is1P?'#deefb9':'#dbe2d0';c.shadowColor='#061814';c.shadowBlur=4;
    const p=this.screenOffset(b.x,b.y,0,b.r+(this.portrait?31:20));
-   const tag=isCPU?b.name.toUpperCase()+' · CPU':is1P?b.name.toUpperCase()+(game.isVS?' · 1P':' · YOU'):b.name;
+   const displayName=this.labels?.planetName?this.labels.planetName(b.id):b.name;
+   const cpuTag=this.labels?.cpu||'CPU',youTag=this.labels?.you||'YOU';
+   const tag=isCPU?displayName.toUpperCase()+' · '+cpuTag:is1P?displayName.toUpperCase()+(game.isVS?' · 1P':' · '+youTag):displayName;
    this.uprightText(c,tag,p.x,p.y);
   }
   c.restore();

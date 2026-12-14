@@ -1,0 +1,150 @@
+/* The same sky and surface maps as the table. */
+html:has(dialog[open]),html:has(.intro-cinema:not([hidden])){overflow:hidden}
+#planetDialog{
+ --pad:max(16px,env(safe-area-inset-left),env(safe-area-inset-right));
+ width:100%;height:100%;max-width:none;max-height:none;margin:0;border:none;border-radius:0;
+ background:radial-gradient(ellipse at 50% 29%,#19294114,#0308118f 67%,#02060bfa),linear-gradient(#08132545,#030610ae),url('./assets/galaxy-centered.png') center/cover #070d16;
+ color:var(--ink);padding:0;overflow:auto;overscroll-behavior:contain;box-shadow:none
+}
+#planetDialog::backdrop{background:#050812}
+.arcade [hidden],.round-status[hidden]{display:none!important}
+.arcade-shell{display:flex;flex-direction:column;position:relative;min-height:100%;padding:max(12px,env(safe-area-inset-top)) var(--pad) max(18px,env(safe-area-inset-bottom))}
+.arcade button,.pause-action,.play-menu{touch-action:manipulation;cursor:pointer;color:var(--ink);background:transparent;border:0;min-height:44px;font:700 14px var(--mono);letter-spacing:1px}
+.arcade button:focus-visible,.play-menu:focus-visible,.pause-action:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.arcade-bar{width:min(100%,960px);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font:700 11px var(--mono);letter-spacing:1.5px;color:#d0d5cf}
+.arcade-bar small{font-size:10px;color:#c0c7c4;letter-spacing:1px}
+.arcade-bar-right{display:flex;align-items:center;gap:10px;margin-left:auto}
+.lang-switch{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border:1px solid #45526390;border-radius:999px;background:#09142599}
+.lang-switch span{font:700 10px var(--mono);color:#6f7f78;user-select:none}
+.arcade .lang-switch button{min-height:26px;padding:2px 6px;font:700 10px var(--mono);letter-spacing:.9px;color:#9aa7a2;border-radius:999px}
+.arcade .lang-switch button[aria-pressed=true]{color:#172316;background:var(--lime)}
+@media(hover:hover){.arcade .lang-switch button:hover{color:var(--lime);background:transparent}.arcade .lang-switch button[aria-pressed=true]:hover{color:#172316;background:var(--lime)}}
+html[lang="tr"] .menu-options button[aria-pressed]::after{content:'KAPALI'}
+html[lang="tr"] .menu-options button[aria-pressed=true]::after{content:'AÇIK'}
+#menuBack{padding:0;color:var(--lime);font-size:12px}
+#menuBack:not([hidden])+span{display:none}
+.menu-page{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;width:min(100%,480px);gap:clamp(12px,3dvh,30px)}
+#homeScreen{width:min(100%,760px);gap:0;padding-bottom:4dvh}
+.hero{position:relative;width:min(90%,49dvh,500px);filter:drop-shadow(0 0 45px #dfbe7240)}
+.hero canvas{display:block;width:100%;height:auto}
+.wordmark{margin:clamp(2px,1.1dvh,16px) 0 clamp(24px,5dvh,52px);width:100%;text-shadow:0 4px 30px #000}
+#menuHeading{font:normal min(11.6vw,9.6dvh,86px)/1.06 Georgia,serif;letter-spacing:-.055em;color:var(--ink);margin:0 0 15px}
+#menuHeading em{color:var(--lime)}
+.orbit-title{display:flex;align-items:center;justify-content:center;gap:14px;font:700 12px var(--mono);color:var(--gold);letter-spacing:4px}
+.orbit-title::before,.orbit-title::after{content:'';height:1px;width:40px;background:#d7b47e88}
+.launch{width:min(100%,340px);display:grid;gap:12px}
+.launch>button,.arcade .launch-primary{min-height:clamp(48px,7dvh,64px);background:#0c1724c9;border:1px solid #a9be91aa;border-radius:6px;font-size:16px;letter-spacing:2px}
+.arcade button.launch-primary{background:var(--lime);color:#172316;border:1px solid var(--lime)}
+.launch>button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.arcade button:active{transform:scale(.98)}
+@media(hover:hover){.arcade button:hover{color:var(--lime);background:#24302f}.arcade button.launch-primary:hover{background:#e2ffab;color:#172316}}
+.utilities{display:flex;align-items:center;justify-content:space-around}
+.utilities button{flex:1;font-size:12px}
+.utilities:after{content:'';height:16px;width:1px;background:#a9be9166;order:1}
+.utilities button:last-child{order:2}
+#planetDialog h2{font:400 clamp(26px,5.2dvh,45px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:0;color:var(--ink)}
+#planetDialog p{margin:0;color:#c3c9c3;font:15px/1.55 system-ui;max-width:32ch}
+#planetScreen{width:min(100%,640px);gap:clamp(8px,1.6dvh,18px)}
+#planetOptions{width:min(100%,63dvh,590px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1dvh,13px)}
+#planetOptions button{display:grid;justify-items:center;align-content:center;gap:1px;background:#09142599;border:1px solid #45526390;border-radius:9px;padding:3px 0 8px;min-width:0;font:500 clamp(13px,1.85dvh,17px) system-ui;letter-spacing:.1px}
+#planetOptions canvas{height:min(24vw,15dvh,144px);width:auto;max-width:100%;aspect-ratio:1}
+#planetOptions button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:radial-gradient(ellipse at center,#41533270,#192925c4);box-shadow:0 0 22px #d4ed9712}
+#planetOptions button:hover{border-color:#d4ed97}
+.selection-summary{width:min(100%,63dvh,590px);display:flex;align-items:center;justify-content:space-between;gap:10px}
+#chosenWorld{font:16px Georgia,serif;color:var(--gold)}
+#startPlanet{width:51%}
+#settingsScreen{gap:16px}
+#settingsScreen .control-modes{width:100%;margin:0}
+#settingsScreen .control-modes label{min-height:62px;text-align:left}
+#settingsScreen .control-modes legend{text-align:left}
+#settingsScreen .control-modes small{font-size:12px}
+.menu-options,#nativeOptions{display:grid;width:100%}
+.menu-options button,#nativeOptions button{border-top:1px solid #acbdd433;min-height:50px;font:500 16px system-ui;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between}
+.menu-options button[aria-pressed]::after{content:'OFF';color:#c5c8ce;font:13px var(--mono)}
+.menu-options button[aria-pressed=true]::after{content:'ON';color:var(--lime)}
+.pause-action{width:100%;font-size:12px}
+.play-menu{display:none}
+#seriesScore{color:var(--ink);font-size:12px}
+#roundOpener{color:var(--lime)}
+#roundStatus{flex-wrap:wrap;border:0}
+.run-status:has(#roundStatus:not([hidden])){flex-wrap:wrap;row-gap:5px}
+#resultBase{white-space:normal;overflow-wrap:anywhere}
+#resultOverlay .result-card,.pause-card{max-height:100%;overflow:auto;overscroll-behavior:contain}
+@media(max-height:670px){
+ #homeScreen{padding-bottom:0}
+ #planetOptions canvas{height:min(21vw,12dvh)}
+ #planetScreen .orbit-title{font-size:10px}
+ #planetOptions button{padding:2px 0 5px}
+ .arcade-shell{padding-block:max(5px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-bottom))}
+}
+@media (max-width:700px),(pointer:coarse) and (max-height:550px){
+ .play-menu{display:block;min-width:44px;font-size:19px;border:1px solid #455263;border-radius:6px;padding:0}
+ .game-layout .scoreboard{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:3px 6px;align-items:center;padding:5px 9px;padding-top:max(5px,env(safe-area-inset-top))}
+ .scoreboard .stat>span,.scoreboard .stat>span small{font-size:10px;line-height:1.2;white-space:normal;letter-spacing:0}
+ .scoreboard .stat strong,.scoreboard .stat .bonus-number{font-size:clamp(14px,4.25vw,18px)}
+ .game-layout .solar-status{display:none}
+ .game-layout .run-status{gap:5px 10px;font-size:10px;letter-spacing:0;flex-wrap:wrap}
+ #roundStatus{justify-content:space-between;gap:3px;padding:2px 0 4px;border-bottom:1px solid #324053}
+ #roundStatus b{font-size:10px;letter-spacing:.15px}
+ #roundStatus .pip-group{gap:1px}
+ .game-layout .shot-reward{font-size:10px;max-width:100%;white-space:normal;line-height:1.2}
+ .game-layout .table-caption,.game-layout .control-hint b,.game-layout .power-control label{font-size:10px;letter-spacing:.15px}
+ .game-layout .table-toast{font-size:12px;max-width:92%;white-space:normal}
+ .result-actions{flex-wrap:wrap}
+ .result-actions button{min-height:44px}
+ #resultOverlay,.game-overlay#pauseOverlay{padding:8px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #homeScreen{display:grid;grid-template-columns:1fr 1fr;column-gap:6vw;align-content:center}
+ .hero{width:min(38vw,58dvh);margin:auto}
+ .wordmark{margin:0}
+ .launch{grid-area:1 / 2 / 3 / 3}
+ #menuHeading{font-size:5.4vw}
+ #planetScreen{width:min(95%,800px);display:grid;grid-template-columns:35% 1fr;gap:10px}
+ #planetScreen .orbit-title{align-self:end}
+ #planetOptions{grid-area:1 / 2 / 4 / 3;width:100%}
+ #planetOptions canvas{height:min(13vw,17dvh)}
+ #planetOptions button{font-size:12px}
+ .selection-summary{width:100%;flex-direction:column}
+ #startPlanet{width:90%}
+ #levelScreen{gap:9px}
+ #levelScreen .launch{display:flex;width:100%}
+ #levelScreen button{flex:1;font-size:12px}
+}
+
+.game-layout .shoot-button,.result-actions .primary,.pause-card .primary{font-size:12px;letter-spacing:.65px;gap:6px}
+.game-layout .scoreboard .stat>span,.game-layout .run-status,.game-layout .table-caption{font-size:11px}
+.game-layout .power-control label,.game-layout .control-hint b{font-size:11px}
+#resultOverlay .eyebrow,#roundOverlay .eyebrow,#resultOverlay #recordNote{font-size:11px;letter-spacing:.4px;line-height:1.45;white-space:normal}
+#resultOverlay [id^="resultCell"]{font-size:10px;letter-spacing:.2px}
+#resultOverlay [id^="resultCell"] b{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+#resultOverlay .native-settings,.pause-card .native-settings{font-size:12px}
+.chess-clocks{display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 14px;border-bottom:1px solid #303a32;background:#101815}
+.clock-pill{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:128px;padding:5px 12px;border:1px solid #303a32;border-radius:999px;background:#0a1112;color:#97a298;transition:border-color .18s,color .18s,background-color .18s}
+.clock-tag{font:700 10px var(--mono);letter-spacing:1.1px;white-space:nowrap}
+.clock-digits{font:700 15px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.8px;color:var(--ink)}
+.clock-sep{font:700 10px var(--mono);letter-spacing:1.6px;color:#738077}
+.clock-pill.active[data-side="human"]{border-color:#d4ed9788;background:#1a291d;color:var(--lime)}
+.clock-pill.active[data-side="human"] .clock-digits{color:var(--lime)}
+.clock-pill.active[data-side="ai"]{border-color:#f3b86c88;background:#261f15;color:#f3b86c}
+.clock-pill.active[data-side="ai"] .clock-digits{color:#f3b86c}
+.clock-pill.low,.clock-pill.active.low{border-color:#f06d59b8;background:#2d1416;color:#ff8977}
+.clock-pill.low .clock-digits,.clock-pill.active.low .clock-digits{color:#ff6b57}
+.clock-pill.low-pulse{animation:clock-low-pulse 1.15s ease-in-out infinite}
+.clock-pill.critical{animation:clock-critical-pulse .48s ease-in-out infinite}
+@keyframes clock-low-pulse{0%,100%{box-shadow:0 0 0 0 #ff6b5700;border-color:#f06d5988}50%{box-shadow:0 0 11px 0 #ff6b5742;border-color:#ff7e6be0}}
+@keyframes clock-critical-pulse{0%,100%{box-shadow:0 0 0 0 #ff594400;border-color:#ff5944b0;background:#2d1416}50%{box-shadow:0 0 16px 1px #ff59446e;border-color:#ff8b78;background:#3e181b}}
+@media(prefers-reduced-motion:reduce){.clock-pill.low-pulse,.clock-pill.critical{animation:none}}
+@media(max-width:700px){
+ .chess-clocks{gap:8px;padding:5px 9px}
+ .clock-pill{min-width:0;flex:1;max-width:170px;padding:4px 9px;gap:6px}
+ .clock-tag{font-size:9px;letter-spacing:.6px}
+ .clock-digits{font-size:13px}
+}
+@media(max-width:370px){
+ .chess-clocks{gap:4px 6px;font-size:10px}
+ .game-layout .run-status{gap:4px 6px}
+ .game-layout .scoreboard .stat>span{font-size:10px}
+ #roundStatus .pip-group{display:none}
+ .result-actions .primary{padding-inline:6px;font-size:11px}
+}

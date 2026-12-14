@@ -3,7 +3,7 @@ export function pushShot(start,point,fallback=0){
  return {angle:distance>4?Math.atan2(dy,dx):fallback,distance,power:Math.min(1,distance/235)};
 }
 
-export function installControlModes({canvas,game,aim,position,shoot,cancelDrag,syncPower=()=>{},hitRadius=()=>Math.max(game.player.r+10,28),doc=document,storage=()=>localStorage}={}){
+export function installControlModes({canvas,game,aim,position,shoot,cancelDrag,syncPower=()=>{},hitRadius=()=>Math.max(game.player.r+10,28),doc=document,storage=()=>localStorage,getText=null}={}){
  const pull=doc.getElementById('controlModePull'),push=doc.getElementById('controlModePush');
  try{push.checked=storage().getItem('cosmic-pool-controls')==='push';pull.checked=!push.checked;}catch{}
  const isPush=()=>push.checked;
@@ -15,7 +15,7 @@ export function installControlModes({canvas,game,aim,position,shoot,cancelDrag,s
   if(restore){aim.power=previousPower;syncPower();}
   if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
  }
- const accessibleHint=()=>canvas.setAttribute?.('aria-label',isPush()?'Open galaxy playfield. Press your planet, push toward your target and release. Push farther for more power.':'Open galaxy playfield. Pull backwards and release to launch in the opposite direction.');
+ const accessibleHint=()=>canvas.setAttribute?.('aria-label',getText?getText(isPush()?'canvasPushAria':'canvasPullAria'):(isPush()?'Open galaxy playfield. Press your planet, push toward your target and release. Push farther for more power.':'Open galaxy playfield. Pull backwards and release to launch in the opposite direction.'));
  aim.hideTrajectory=isPush();accessibleHint();
  const remember=()=>{cancel();aim.hideTrajectory=isPush();accessibleHint();try{storage().setItem('cosmic-pool-controls',isPush()?'push':'pull');}catch{}};
  pull.addEventListener('change',remember);push.addEventListener('change',remember);
@@ -41,15 +41,23 @@ export function installControlModes({canvas,game,aim,position,shoot,cancelDrag,s
  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)cancel();});
  const guide=doc.getElementById('tutorialDialog'),title=doc.getElementById('tutorialTitle'),copy=doc.getElementById('tutorialCopy'),tip=guide.querySelector('.tutorial-tip'),demo=guide.querySelector('.aim-demo');
  const original={title:title.textContent,copy:copy.innerHTML,tip:tip.innerHTML};
+ function prepareGuide(){
+  guide.classList.toggle('push-guide',isPush());demo.hidden=isPush();
+  const pushDemo=guide.querySelector('.push-demo');if(pushDemo)pushDemo.hidden=!isPush();
+  if(getText){
+   title.textContent=getText(isPush()?'tutorialPushTitle':'tutorialPullTitle');
+   copy.innerHTML=getText(isPush()?'tutorialPushCopy':'tutorialPullCopy');
+   tip.innerHTML=getText(isPush()?'tutorialPushTip':'tutorialPullTip');
+   return;
+  }
+  title.textContent=isPush()?'Press. Push. Release.':original.title;
+  copy.innerHTML=isPush()?'Press your planet, slide toward your target, then release. Your planet launches <strong>in the same direction.</strong>':original.copy;
+  tip.innerHTML=isPush()?'A longer push means more power.<br>A tap alone does not shoot.':original.tip;
+ }
  return {
   isPush,cancel,
   guideMode(input){return isPush()?'push-demo-v2':input;},
-  prepareGuide(){
-   guide.classList.toggle('push-guide',isPush());demo.hidden=isPush();
-   const pushDemo=guide.querySelector('.push-demo');if(pushDemo)pushDemo.hidden=!isPush();
-   title.textContent=isPush()?'Press. Push. Release.':original.title;
-   copy.innerHTML=isPush()?'Press your planet, slide toward your target, then release. Your planet launches <strong>in the same direction.</strong>':original.copy;
-   tip.innerHTML=isPush()?'A longer push means more power.<br>A tap alone does not shoot.':original.tip;
-  }
+  prepareGuide,
+  refreshTranslations(){accessibleHint();if(guide.open)prepareGuide();}
  };
 }
