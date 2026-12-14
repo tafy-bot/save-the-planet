@@ -5,7 +5,8 @@ export function pushShot(start,point,fallback=0){
 
 export function installControlModes({canvas,game,aim,position,shoot,cancelDrag,syncPower=()=>{},hitRadius=()=>Math.max(game.player.r+10,28),doc=document,storage=()=>localStorage,getText=null}={}){
  const pull=doc.getElementById('controlModePull'),push=doc.getElementById('controlModePush');
- try{push.checked=storage().getItem('cosmic-pool-controls')==='push';pull.checked=!push.checked;}catch{}
+ push.checked=false;pull.checked=true;
+ try{const saved=storage().getItem('cosmic-pool-controls');push.checked=saved==='push';pull.checked=!push.checked;}catch{}
  const isPush=()=>push.checked;
  let pointer=null,start=null,previousPower=aim.power;
  const block=e=>{e.preventDefault();e.stopImmediatePropagation();};
