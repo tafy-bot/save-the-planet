@@ -1,5 +1,15 @@
 import {SPECS} from './engine.mjs';
-import {planetScoreMultiplier} from './planet-sizes.mjs';
+import {planetRadius,planetScoreMultiplier} from './planet-sizes.mjs';
+
+const PICKER_MIN_RADIUS=planetRadius('pluto');
+const PICKER_MAX_RADIUS=planetRadius('jupiter');
+
+export function pickerPlanetRadiusRatio(id){
+ const scaled=.11+((planetRadius(id)-PICKER_MIN_RADIUS)/(PICKER_MAX_RADIUS-PICKER_MIN_RADIUS))*.26;
+ if(id==='saturn')return Math.min(scaled,.286);
+ if(id==='uranus')return Math.min(scaled,.345);
+ return scaled;
+}
 
 export function installArcade({renderer,launch,help,replay,getLang=()=>'en',onLanguageChange,t=(k)=>k,planetName,difficultyLabel}){
  const $=id=>document.getElementById(id),dialog=$('planetDialog');
@@ -8,9 +18,9 @@ export function installArcade({renderer,launch,help,replay,getLang=()=>'en',onLa
  let mode,level,player,screen;
  const optionButtons=new Map();
  const labelFor=id=>planetName?planetName(id,getLang()):SPECS.find(s=>s.id===id).name;
- function portrait(canvas,id){
+ function portrait(canvas,id,hero=false){
   const spec=SPECS.find(x=>x.id===id),ctx=canvas.getContext('2d');
-  const radius=id==='saturn' ? .276 : id==='uranus' ? .34 : .423;
+  const radius=hero?(id==='saturn'?.276:id==='uranus'?.34:.423):pickerPlanetRadiusRatio(id);
   const body={...spec,x:canvas.width/2,y:canvas.height/2,r:canvas.width*radius,spin:0};
   ctx.clearRect(0,0,canvas.width,canvas.height);
   renderer.rings(ctx,body);
@@ -86,7 +96,7 @@ export function installArcade({renderer,launch,help,replay,getLang=()=>'en',onLa
  };
  function draw(){
   renderer.surfaces.update(SPECS.map(b=>({...b,sunk:false,rotation:[0,0,0,1]})));
-  portrait($('heroPlanet'),'saturn');
+  portrait($('heroPlanet'),'saturn',true);
   for(const id of planets){
    const b=document.createElement('button'),canvas=document.createElement('canvas'),label=document.createElement('span');
    canvas.width=canvas.height=224;canvas.setAttribute('aria-hidden','true');
